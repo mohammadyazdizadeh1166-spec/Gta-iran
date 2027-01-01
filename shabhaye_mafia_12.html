@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شب‌های مافیا | ۱۲ نفره</title>
+<style>
+:root{--bg:#080d18;--panel:#121c2d;--gold:#e9bd62;--text:#f3f4f8;--muted:#aab4c5;--red:#d84b5b;--green:#48b88a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#25334b,#080d18 58%);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:18px 12px 8px}h1{margin:0;color:var(--gold);font-size:clamp(25px,5vw,42px);letter-spacing:1px}header p{color:var(--muted);margin:8px 0}
+main{max-width:1050px;margin:auto;padding:12px}.panel{background:linear-gradient(145deg,#172338,#101827);border:1px solid #34445c;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0005}
+button{border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:bold;cursor:pointer;background:var(--gold);color:#1a1b20;margin:4px}button.secondary{background:#34445c;color:white}button.danger{background:#a83347;color:white}button:disabled{opacity:.4;cursor:not-allowed}
+input{font:inherit;padding:10px;border-radius:10px;border:1px solid #52627b;background:#0b1321;color:white;width:100%;margin:5px 0}
+.hidden{display:none!important}.center{text-align:center}.muted{color:var(--muted)}.small{font-size:13px;color:var(--muted)}
+.setupgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.table{position:relative;min-height:370px;border-radius:50%;border:8px solid #76522e;background:radial-gradient(ellipse,#245b4c,#10372f 70%);margin:16px auto;max-width:760px;box-shadow:inset 0 0 30px #0008,0 10px 30px #0007}
+.seat{position:absolute;transform:translate(-50%,-50%);width:105px;text-align:center;background:#182337;border:1px solid #60718b;border-radius:12px;padding:7px 4px;font-size:12px;box-shadow:0 5px 12px #0008}
+.seat .avatar{font-size:24px}.seat.dead{opacity:.35;filter:grayscale(1)}.seat.speaking{border:2px solid var(--gold);box-shadow:0 0 16px #e9bd6288}.seat .status{font-size:10px;color:var(--muted)}
+.centerpiece{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44%;text-align:center;padding:16px;background:#0b1b1b;border:1px solid #7eaa91;border-radius:50%;min-height:120px;display:flex;flex-direction:column;justify-content:center}
+.card{background:linear-gradient(145deg,#253650,#101827);border:2px solid var(--gold);border-radius:18px;padding:22px;max-width:330px;margin:15px auto;text-align:center;box-shadow:0 12px 30px #0008}
+.card .symbol{font-size:48px}.role{font-size:27px;color:var(--gold);font-weight:bold;margin:10px}
+.log{max-height:260px;overflow:auto;background:#09111e;border-radius:12px;padding:12px;line-height:1.9}.log p{margin:4px 0;border-bottom:1px solid #ffffff0d;padding:4px}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}.speech{font-size:15px;line-height:1.9;background:#0b1422;border-right:3px solid var(--gold);padding:10px;border-radius:8px;margin:7px 0}
+.votegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.badge{display:inline-block;border-radius:30px;background:#26364d;padding:5px 10px;margin:3px;font-size:12px}
+@media(max-width:560px){.table{min-height:330px;border-width:5px}.seat{width:78px;font-size:10px;padding:4px 2px}.seat .avatar{font-size:19px}.centerpiece{width:43%;min-height:100px;font-size:12px;padding:8px}}
+</style></head>
+<body>
+<header><h1>🌙 شب‌های مافیا</h1><p>۱۲ بازیکن · ۳ بازیکن واقعی · ۹ بازیکن هوش مصنوعی</p></header>
+<main>
+<section id="setup" class="panel">
+<h2>آماده‌سازی بازی</h2><p class="muted">سه نفر با یک دستگاه بازی می‌کنید. هر بازیکن کارت خودش را جداگانه و خصوصی می‌بیند.</p>
+<div class="setupgrid"><div><label>نام بازیکن اول</label><input id="n0" value="بازیکن اول"></div><div><label>نام بازیکن دوم</label><input id="n1" value="بازیکن دوم"></div><div><label>نام بازیکن سوم</label><input id="n2" value="بازیکن سوم"></div></div>
+<p class="small">ترکیب نقش‌ها: ۳ مافیا (سرکرده، مافیای ساده، مافیای ساده)، دکتر، کارآگاه و ۷ شهروند. نقش‌ها تصادفی تقسیم می‌شوند.</p>
+<button onclick="startGame()">شروع بازی</button>
+</section>
+<section id="game" class="hidden">
+<div class="panel center"><span class="badge" id="phase">آماده‌سازی</span><span class="badge" id="round">روز ۱</span><span class="badge" id="alive">۱۲ نفر زنده</span><h2 id="headline">میز مافیا</h2><p id="subline" class="muted"></p></div>
+<div class="table" id="table"><div class="centerpiece"><b>میز گفتگو</b><span id="tablemsg" class="small">بازی در حال آماده‌سازی است</span></div></div>
+<div id="privatePanel" class="panel center hidden"></div>
+<div id="content" class="panel"></div>
+<div class="panel"><h3>گفتگوها و اتفاقات</h3><div class="log" id="log"></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let players=[],round=1,phase='setup',night=0,nightAction={},votes={},dayQueue=[],humanIndex=0,selectedTarget=null,gameOver=false,mafiaTarget=null,doctorTarget=null,detectiveResult='';
+const roles=[
+ {name:'سرکرده مافیا',team:'mafia',icon:'🕴️',desc:'عضو مافیا هستی و همراه گروه مافیا برای حذف شهر تصمیم می‌گیری.'},
+ {name:'مافیای ساده',team:'mafia',icon:'🗡️',desc:'عضو گروه مافیا هستی. در شب با گروهت هدف انتخاب می‌کنی.'},
+ {name:'مافیای ساده',team:'mafia',icon:'🗡️',desc:'عضو گروه مافیا هستی. در شب با گروهت هدف انتخاب می‌کنی.'},
+ {name:'دکتر',team:'town',icon:'🩺',desc:'هر شب یک نفر را برای محافظت انتخاب کن. می‌توانی خودت را هم نجات بدهی.'},
+ {name:'کارآگاه',team:'town',icon:'🔎',desc:'هر شب درباره‌ی یک نفر استعلام بگیر. نتیجه فقط برای خودت نمایش داده می‌شود.'},
+ ...Array.from({length:7},()=>({name:'شهروند',team:'town',icon:'🧑‍🤝‍🧑',desc:'با گفتگو و رأی‌گیری به پیدا کردن مافیا کمک کن.'}))
+];
+const botNames=['آرمان','رها','کیان','نیلوفر','سام','باران','پارسا','هستی','بردیا'];
+const lines=[
+'به نظرم باید به رأی‌های دور قبل دقت کنیم.',
+'هنوز مطمئن نیستم؛ دوست دارم دلیل رأی‌ها را بشنوم.',
+'رفتار بعضی‌ها متناقض بوده، بهتر است عجله نکنیم.',
+'من فعلاً به کسی اتهام قطعی نمی‌زنم.',
+'بیایید هرکس توضیح بدهد چرا به آن فرد شک دارد.',
+'سکوت بعضی بازیکن‌ها برایم سؤال‌برانگیز است.'
+];
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function addLog(t){let p=document.createElement('p');p.textContent=t;$('log').prepend(p)}
+function startGame(){
+ let names=[$('n0').value.trim()||'بازیکن اول',$('n1').value.trim()||'بازیکن دوم',$('n2').value.trim()||'بازیکن سوم'];
+ let all=shuffle([...roles]);players=[];
+ for(let i=0;i<12;i++)players.push({id:i,name:i<3?names[i]:botNames[i-3],human:i<3,role:all[i],alive:true,spoken:false});
+ round=1;gameOver=false;$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('log').innerHTML='';
+ addLog('بازی آغاز شد. نقش‌ها به‌صورت تصادفی تقسیم شدند.');showCard(0);
+}
+function showCard(i){
+ humanIndex=i;let p=players[i];$('privatePanel').classList.remove('hidden');
+ $('privatePanel').innerHTML=`<h2>🔒 کارت محرمانه ${p.name}</h2><p>فقط ${p.name} صفحه را ببیند.</p><div id="rolecard" class="card"><div class="symbol">🂠</div><div class="role">کارت بسته</div><p>برای دیدن نقش، دکمه را بزن.</p></div><button onclick="revealCard()">نمایش کارت نقش</button> <button class="secondary" onclick="hideCard()">بستن کارت</button>`;
+}
+function revealCard(){let r=players[humanIndex].role;$('rolecard').innerHTML=`<div class="symbol">${r.icon}</div><div class="role">${r.name}</div><p>${r.desc}</p><p class="small">${r.team==='mafia'?'تیم مافیا':'تیم شهروندان'}</p>`}
+function hideCard(){
+ if(humanIndex<2){showCard(humanIndex+1);return}
+ $('privatePanel').classList.add('hidden');beginNight();
+}
+function alive(){return players.filter(p=>p.alive)}
+function drawTable(speaker=-1){let table=$('table');table.querySelectorAll('.seat').forEach(x=>x.remove());players.forEach((p,i)=>{let a=i*2*Math.PI/12-Math.PI/2;let x=50+43*Math.cos(a),y=50+43*Math.sin(a);let d=document.createElement('div');d.className='seat'+(!p.alive?' dead':'')+(i===speaker?' speaking':'');d.style.left=x+'%';d.style.top=y+'%';d.innerHTML=`<div class="avatar">${p.human?'👤':'🤖'}</div><b>${p.name}</b><div class="status">${p.alive?'زنده':'حذف‌شده'}</div>`;table.append(d)});$('alive').textContent=alive().length+' نفر زنده'}
+function beginNight(){
+ phase='night';$('phase').textContent='🌑 شب';$('round').textContent='شب '+round;$('headline').textContent='شب فرا رسیده است';$('subline').textContent='بازیکنان واقعی نوبتی اقدام می‌کنند؛ کارت نقش را دیگران نبینند.';$('tablemsg').textContent='شهر در سکوت فرو رفته است';drawTable();
+ nightAction={};let special=players.filter(p=>p.alive&&p.human&&['mafia','town'].includes(p.role.team)&&['دکتر','کارآگاه'].includes(p.role.name)||p.alive&&p.human&&p.role.team==='mafia');
+ let humans=players.filter(p=>p.alive&&p.human&&(['مافیا','دکتر','کارآگاه'].includes(p.role.name)||p.role.team==='mafia'));
+ runNightHuman(0,humans);
+}
+function runNightHuman(k,hs){
+ if(k>=hs.length){resolveNight();return}
+ let p=hs[k],r=p.role;
+ if(r.team==='mafia'||r.name==='دکتر'||r.name==='کارآگاه'){
+ $('privatePanel').classList.remove('hidden');let targets=alive().filter(t=>t.id!==p.id&&(r.team==='mafia'?t.role.team!=='mafia':true));
+ let title=r.team==='mafia'?'مافیا: هدف شب را انتخاب کن':r.name==='دکتر'?'دکتر: چه کسی را نجات می‌دهی؟':'کارآگاه: استعلام چه کسی را می‌خواهی؟';
+ $('privatePanel').innerHTML=`<h3>🔒 نوبت محرمانه ${p.name}</h3><p>${title}</p><div class="actions">${targets.map(t=>`<button class="secondary" onclick="nightPick(${t.id},${k})">${t.name}</button>`).join('')}</div><p class="small">پس از انتخاب، دستگاه را به بازیکن بعدی بده.</p>`;
+ }else runNightHuman(k+1,hs);
+}
+function nightPick(id,k){
+ let p=players.filter(x=>x.alive&&x.human&&(['مافیا','دکتر','کارآگاه'].includes(x.role.name)||x.role.team==='mafia'))[k];
+ if(p.role.team==='mafia')nightAction.mafia=id;else if(p.role.name==='دکتر')nightAction.doctor=id;else {let t=players[id];alert('نتیجه استعلام: '+t.name+' عضو '+(t.role.team==='mafia'?'مافیا':'شهروندان')+' است.');}
+ $('privatePanel').classList.add('hidden');let hs=players.filter(x=>x.alive&&x.human&&(['مافیا','دکتر','کارآگاه'].includes(x.role.name)||x.role.team==='mafia'));runNightHuman(k+1,hs);
+}
+function resolveNight(){
+ let mafia=players.filter(p=>p.alive&&p.role.team==='mafia'&&!p.human);
+ let target=nightAction.mafia;
+ if(target===undefined){let candidates=alive().filter(p=>p.role.team!=='mafia');if(candidates.length)target=candidates[Math.floor(Math.random()*candidates.length)].id}
+ if(target!==undefined&&target!==nightAction.doctor&&players[target].alive){players[target].alive=false;addLog('صبح شد؛ '+players[target].name+' از بازی خارج شد.');}
+ else addLog('صبح شد؛ این شب کسی از بازی خارج نشد.');
+ $('privatePanel').classList.add('hidden');drawTable();if(checkEnd())return;beginDay();
+}
+function beginDay(){
+ phase='day';$('phase').textContent='☀️ روز';$('round').textContent='روز '+round;$('headline').textContent='وقت گفتگوست';$('subline').textContent='هوش مصنوعی‌ها نظرشان را می‌گویند؛ سپس سه بازیکن واقعی هم صحبت می‌کنند.';$('tablemsg').textContent='گفتگو و تحلیل';drawTable();
+ let bots=alive().filter(p=>!p.human);let i=0;
+ function next(){if(i>=bots.length){humanTalk(0);return}let p=bots[i++];drawTable(p.id);let suspicion=alive().filter(x=>x.id!==p.id);let target=suspicion[Math.floor(Math.random()*suspicion.length)];let sentence=lines[Math.floor(Math.random()*lines.length)]+' '+(target?'فعلاً رفتار '+target.name+' را زیر نظر دارم.':'');addLog('🤖 '+p.name+': «'+sentence+'»');$('content').innerHTML=`<div class="speech"><b>${p.name} می‌گوید:</b><br>${sentence}</div>`;setTimeout(next,350)}
+ next();
+}
+function humanTalk(k){
+ let hs=players.filter(p=>p.alive&&p.human);if(k>=hs.length){showVote();return}
+ let p=hs[k];drawTable(p.id);$('content').innerHTML=`<h3>نوبت صحبت ${p.name}</h3><p>نظر خودت را با صدای بلند به بقیه بگو؛ بعد ادامه بده.</p><button onclick="humanTalk(${k+1})">صحبتم تمام شد</button>`;
+}
+function showVote(){
+ $('content').innerHTML='<h3>🗳️ رأی‌گیری</h3><p>هر بازیکن واقعی جداگانه رأی می‌دهد. پس از هر انتخاب، دستگاه را تحویل نفر بعدی بده.</p><div id="votearea"></div>';let hs=players.filter(p=>p.alive&&p.human);let k=0;votes={};
+ function ask(){if(k>=hs.length){let aliveBots=alive().filter(p=>!p.human);aliveBots.forEach(p=>{let opts=alive().filter(t=>t.id!==p.id);if(opts.length)votes[p.id]=opts[Math.floor(Math.random()*opts.length)].id});finishVote();return}
+ let p=hs[k];$('votearea').innerHTML=`<h3>رأی محرمانه ${p.name}</h3><div class="votegrid">${alive().filter(t=>t.id!==p.id).map(t=>`<button class="secondary" onclick="castVote(${p.id},${t.id},${k})">${t.name}</button>`).join('')}</div>`}
+ window.castVote=(pid,tid,idx)=>{votes[pid]=tid;k++;ask()};ask();
+}
+function finishVote(){
+ let count={};Object.values(votes).forEach(id=>count[id]=(count[id]||0)+1);let max=Math.max(0,...Object.values(count));let winners=Object.keys(count).filter(id=>count[id]===max);
+ if(winners.length!==1||max===0)addLog('رأی‌ها مساوی شد؛ کسی حذف نشد.');
+ else {let p=players[+winners[0]];p.alive=false;addLog('با رأی اکثریت، '+p.name+' از بازی خارج شد. نقش او: '+p.role.name);}
+ drawTable();if(checkEnd())return;round++;beginNight();
+}
+function checkEnd(){
+ let m=alive().filter(p=>p.role.team==='mafia').length,t=alive().length-m;
+ if(m===0||m>=t){gameOver=true;$('phase').textContent='پایان بازی';$('headline').textContent=m===0?'🎉 شهر پیروز شد':'🕴️ مافیا پیروز شد';$('subline').textContent='نقش همه بازیکنان در پایان نمایش داده می‌شود.';$('content').innerHTML='<h3>نقش‌ها</h3>'+players.map(p=>`<p>${p.name}: <b>${p.role.name}</b> — ${p.alive?'زنده':'حذف‌شده'}</p>`).join('')+'<button onclick="location.reload()">بازی دوباره</button>';return true}return false;
+}
+</script></body></html>
